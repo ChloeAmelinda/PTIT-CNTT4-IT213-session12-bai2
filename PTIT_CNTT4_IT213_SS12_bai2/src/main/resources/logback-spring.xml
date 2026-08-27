@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!--
+        Cấu hình Logback cho Logistics MCP Server - RikkeiExpress
+        
+        GIẢI QUYẾT LỖI STDIO POLLUTION:
+        MCP Server làm việc với Claude Desktop thông qua luồng Standard Output (System.out) theo giao thức JSON-RPC.
+        Mặc định, Spring Boot ghi toàn bộ Log hệ thống ra System.out, điều này gây ô nhiễm luồng Stdio
+        và làm phá hỏng định dạng JSON-RPC.
+        
+        GIẢI PHÁP:
+        Cấu hình ConsoleAppender định hướng tất cả các log (INFO, DEBUG, ERROR, WARN) ra luồng
+        Standard Error (System.err) thông qua thẻ <target>System.err</target>.
+    -->
+
+    <!-- Định nghĩa ConsoleAppender ghi log vào luồng System.err -->
+    <appender name="STDERR_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <!-- 
+            QUAN TRỌNG: Chuyển hướng đích đến của Log sang System.err 
+            thay vì System.out (mặc định của Logback ConsoleAppender)
+        -->
+        <target>System.err</target>
+        
+        <encoder>
+            <!-- Định dạng mẫu Log chi tiết bao gồm thời gian, tên thread, level log, logger name và nội dung -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Cấu hình Root Logger mặc định sử dụng appender ghi log ra System.err -->
+    <root level="INFO">
+        <appender-ref ref="STDERR_CONSOLE" />
+    </root>
+
+    <!-- Tùy chỉnh Log Level cho package ứng dụng RikkeiExpress -->
+    <logger name="com.rikkeiexpress.logistics.mcp" level="DEBUG" />
+
+</configuration>
